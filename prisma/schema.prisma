@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+  projects  Project[]
+}
+
+model User {
+  id             String        @id @default(cuid())
+  email          String        @unique
+  password       String
+  name           String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id])
+  testRuns       TestRun[]
+}
+
+model Project {
+  id             String   @id @default(cuid())
+  name           String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  tests          Test[]
+}
+
+model Test {
+  id          String   @id @default(cuid())
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  steps       Json
+  testRuns    TestRun[]
+}
+
+model TestRun {
+  id          String      @id @default(cuid())
+  status      String // e.g., "PENDING", "RUNNING", "PASSED", "FAILED"
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  testId      String
+  test        Test        @relation(fields: [testId], references: [id])
+  startedById String
+  startedBy   User        @relation(fields: [startedById], references: [id])
+  artifacts   Artifact[]
+}
+
+model Artifact {
+  id        String   @id @default(cuid())
+  type      String // e.g., "SCREENSHOT", "VIDEO", "LOG"
+  url       String
+  createdAt DateTime @default(now())
+  testRunId String
+  testRun   TestRun  @relation(fields: [testRunId], references: [id])
+}

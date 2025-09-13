@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EchoTest Test Schema",
+  "description": "A JSON schema for defining an EchoTest test case.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The name of the test."
+    },
+    "steps": {
+      "type": "array",
+      "description": "The steps that make up the test.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The type of action to perform.",
+            "enum": ["navigate", "click", "fill", "hover", "dragAndDrop", "uploadFile", "assert"]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL to navigate to. Required for 'navigate' type."
+          },
+          "selectorCandidates": {
+            "type": "array",
+            "description": "An ordered list of selectors to try for locating the element.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "framePath": {
+            "type": "array",
+            "description": "A path of frame locators to reach an element within an iframe.",
+            "items": { "type": "string" }
+          },
+          "value": {
+            "type": "string",
+            "description": "The value to use for 'fill' or other input actions. Can contain variables like {{variableName}}."
+          },
+          "assertion": {
+            "type": "object",
+            "description": "An assertion to perform at this step.",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["isVisible", "isHidden", "containsText", "hasValue"]
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          },
+          "timeout": {
+            "type": "integer",
+            "description": "A specific timeout in milliseconds for this step, overriding the default."
+          },
+          "metadata": {
+            "type": "object",
+            "properties": {
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "snapshotHash": {
+                "type": "string",
+                "description": "A hash of the DOM snapshot taken at the time of recording for debugging purposes."
+              }
+            }
+          }
+        },
+        "required": ["type"]
+      }
+    }
+  },
+  "required": ["name", "steps"]
+}
